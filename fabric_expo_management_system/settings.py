@@ -17,9 +17,7 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
-# SITE_BASE_URL = 'http://127.0.0.1:8000'
 SITE_BASE_URL = "https://intextile.co"
-# SITE_BASE_URL = "http://fabricexpo.co"
 
 
 # Application definition
@@ -91,14 +89,6 @@ DATABASES = {
         "PORT": "3306",
     }
 }
-
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.sqlite3",
-#         "NAME": "mydatabase",
-#     }
-# }
-
 
 
 # Password validation
@@ -211,7 +201,6 @@ CELERY_BEAT_SCHEDULE = {
     'cleanup-temp-email-recipients-everyday': {
         'task': 'bulk_email.tasks.cleanup_expired_temp_recipients',
         'schedule': crontab(minute='*/10'),  # every 5 minutes
-        # 'schedule': crontab(minute=0, hour=0),  # run everyday at 00:00 O'clock
         'args': (24,),  # TTL = 24 hours
     },
 }

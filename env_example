@@ -1,0 +1,25 @@
+# system info 
+# PROJECT_NAME=ExpoSync
+SECRET_KEY=
+DEBUG=False
+
+# host 
+ALLOWED_HOSTS=
+
+# database assets 
+DATABASE_URL=
+DB_HOST=
+DB_NAME=
+DB_USER=
+DB_PASS=
+
+
+# email info
+EMAIL=
+EMAIL_PASS=
+
+# twilio
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+
+

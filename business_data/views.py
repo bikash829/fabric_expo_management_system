@@ -1839,7 +1839,7 @@ class DeleteProductView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
         ids = request.POST.getlist('selectedIds[]')
         if not ids:
             return JsonResponse({'error': 'No IDs provided.'}, status=400)
-        Product.objects.filter(id__in=ids).soft_delete()
+        Product.objects.filter(barcode_number__in=ids).soft_delete()
         return JsonResponse({'message': 'Selected products deleted successfully.'})
     
 

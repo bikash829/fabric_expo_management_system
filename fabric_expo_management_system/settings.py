@@ -80,30 +80,25 @@ WSGI_APPLICATION = 'fabric_expo_management_system.wsgi.application'
 
 
 # Database
-# DATABASES = {
-#     "default": {
-#         "ENGINE": 'django.db.backends.mysql',
-#         "NAME": config("DB_NAME"),
-#         "USER": config("DB_USER"),
-#         "PASSWORD": config("DB_PASS"),
-#         "HOST": config("DB_HOST"),
-#         # "HOST": config("DATABASE_URL"),
-#         "PORT": "3306",
-#     }
-# }
-
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": "mydatabase",
+        "ENGINE": 'django.db.backends.mysql',
+        "NAME": config("DB_NAME"),
+        "USER": config("DB_USER"),
+        "PASSWORD": config("DB_PASS"),
+        "HOST": config("DB_HOST"),
+        # "HOST": config("DATABASE_URL"),
+        "PORT": "3306",
     }
 }
 
-
-# Database
 # DATABASES = {
-#     'default': dj_database_url.parse(config('DATABASE_URL'))
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": "mydatabase",
+#     }
 # }
+
 
 
 # Password validation

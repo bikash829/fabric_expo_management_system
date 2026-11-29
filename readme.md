@@ -10,4 +10,4 @@
     celery -A fabric_expo_management_system beat -l info
 3. Start django server  
     > python manage.py runserver  
-4. 
+4. git switch -c 015.4.1production_update_deployment origin/015.4.1production_update_deployment

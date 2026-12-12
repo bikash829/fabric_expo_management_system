@@ -1,0 +1,4 @@
+- product ghost error for creating new products -> solved
+- qr code address issue -> solved
+- user shouldn't be able to edit or change article no -> processing
+- print popup should let user to edit data column should be same -> next

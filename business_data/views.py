@@ -1640,41 +1640,62 @@ class ProductPreviewView(LoginRequiredMixin, PermissionRequiredMixin, View):
                             #     tag=tag,
                             #     remarks=row.get('remarks', '')
                             # )
-                            Product.objects.update_or_create(
-                                article_no=row.get('article_no', ''),
-                                defaults={
-                                    'date': datetime.strptime(row.get('date'), "%d/%m/%Y").date(),
-                                    'fabric_article_supplier': row.get('fabric_article_supplier', ''),
-                                    'fabric_article_fexpo': row.get('fabric_article_fexpo', ''),
-                                    'fabric_mill_supplier': row.get('fabric_mill_supplier', ''),
-                                    'rd_generated_date': datetime.strptime(row.get('rd_generated_date', ''), "%d/%m/%Y").date() if row.get('rd_generated_date', '') else None,
-                                    'fabric_mill_source': row.get('fabric_mill_source', ''),
-                                    'coo': row.get('coo', ''),
-                                    'product_category': row.get('product_category', ''),
-                                    'mill_reference': row.get('mill_reference', ''),
-                                    'fabricexpo_reference': row.get('fabricexpo_reference', ''),
-                                    'season': row.get('season', ''),
-                                    'style': row.get('style', ''),
-                                    'po': row.get('po', ''),
-                                    'customer_name': row.get('customer_name', ''),
-                                    'composition': row.get('composition', ''),
-                                    'construction': row.get('construction', ''),
-                                    'weight': row.get('weight', ''),
-                                    'color': row.get('color', ''),
-                                    'cut_width': row.get('cut_width', ''),
-                                    'weave': row.get('weave', ''),
-                                    'wash': row.get('wash', ''),
-                                    'price_per_yard': row.get('price_per_yard', 0),
-                                    'shrinkage_percent': row.get('shrinkage_percent', 0),
-                                    'stock_qty': row.get('stock_qty', 0),
-                                    # 'barcode': row.get('barcode', ''),
-                                    # 'qr_code': row.get('qr_code', ''),
-                                    'concern_person': row.get('concern_person', ''),
-                                    'tag': tag,
-                                    'remarks': row.get('remarks', ''),
-                                }
-                            )
+                           
+                                
+                            article_no = row.get('article_no', '')
+
+                            product = Product.objects.all_with_deleted().filter(
+                                article_no=article_no
+                            ).first()
+
+                            defaults = {
+                                'date': datetime.strptime(row.get('date'), "%d/%m/%Y").date(),
+                                'fabric_article_supplier': row.get('fabric_article_supplier', ''),
+                                'fabric_article_fexpo': row.get('fabric_article_fexpo', ''),
+                                'fabric_mill_supplier': row.get('fabric_mill_supplier', ''),
+                                'rd_generated_date': datetime.strptime(
+                                    row.get('rd_generated_date', ''), "%d/%m/%Y"
+                                ).date() if row.get('rd_generated_date', '') else None,
+                                'fabric_mill_source': row.get('fabric_mill_source', ''),
+                                'coo': row.get('coo', ''),
+                                'product_category': row.get('product_category', ''),
+                                'mill_reference': row.get('mill_reference', ''),
+                                'fabricexpo_reference': row.get('fabricexpo_reference', ''),
+                                'season': row.get('season', ''),
+                                'style': row.get('style', ''),
+                                'po': row.get('po', ''),
+                                'customer_name': row.get('customer_name', ''),
+                                'composition': row.get('composition', ''),
+                                'construction': row.get('construction', ''),
+                                'weight': row.get('weight', ''),
+                                'color': row.get('color', ''),
+                                'cut_width': row.get('cut_width', ''),
+                                'weave': row.get('weave', ''),
+                                'wash': row.get('wash', ''),
+                                'price_per_yard': row.get('price_per_yard', 0),
+                                'shrinkage_percent': row.get('shrinkage_percent', 0),
+                                'stock_qty': row.get('stock_qty', 0),
+                                'concern_person': row.get('concern_person', ''),
+                                'tag': tag,
+                                'remarks': row.get('remarks', ''),
+                            }
+
+                            if product:
+                                # Update existing record and restore if deleted
+                                for field, value in defaults.items():
+                                    setattr(product, field, value)
+
+                                product.is_deleted = False
+                                product.save()
+
+                            else:
+                                # Create a completely new record
+                                Product.objects.create(
+                                    article_no=article_no,
+                                    **defaults
+                                )
                         except Exception as row_e:
+                            
                             logger.error("Row import failed: %s", row_e)
                             messages.error(request, f"Row import failed: {row_e}")
                             if default_storage.exists(file_path):
@@ -1684,6 +1705,8 @@ class ProductPreviewView(LoginRequiredMixin, PermissionRequiredMixin, View):
                             return redirect('business_data:product-upload')
                     messages.success(request, "Products have been successfully saved.")
             except Exception as e:
+                print("========================== another ")
+                
                 logger.error("Bulk import failed: %s", e)
                 messages.error(request, "Bulk import failed. Please check your file and try again.")
                 if default_storage.exists(file_path):

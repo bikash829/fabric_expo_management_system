@@ -2109,6 +2109,8 @@ class SaveProductLabelDataView(LoginRequiredMixin, PermissionRequiredMixin, View
             return JsonResponse({'error': 'Product not found.'}, status=404)
 
         data = request.POST.dict()
+        print('===============================')
+        print(data)
         
         # Only update allowed fields (add/remove as needed)
         allowed_fields = [

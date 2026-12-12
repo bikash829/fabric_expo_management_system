@@ -409,59 +409,44 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <form id="dynamicLabelInputForm">
-                        {% csrf_token %}
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_article_no" value="Article No.">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="article_no" value="{{ product.article_no }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_composition" value="Composition">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="composition" value="{{ product.composition }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_construction" value="Construction">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="construction" value="{{ product.construction }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_weave" value="Weave">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="weave" value="{{ product.weave }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_cut_width" value="Width (inch)">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="cut_width" value="{{ product.cut_width }}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_weight" value="Weight (GMS)">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="weight" value="{{ product.weight}}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_coo" value="COO">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="coo" value="{{ product.coo}}">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="label_remarks" value="Remarks">
-                            </div>
-                            <div class="col-6">
-                                <input type="text" class="form-control mb-2" name="remarks" value="{{ product.remarks}}">
-                            </div>
-                        </div>
-                    </form>
+                    <div id="dynamicLabelInputForm">
+                        <table class="table table-bordered" style="border: 1px solid #dee2e6; margin-bottom: 0;">
+                            <tbody>
+                                <tr>
+                                    <td>Article No.</td>
+                                    <td>{{ product.article_no }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Composition</td>
+                                    <td>{{ product.composition }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Construction</td>
+                                    <td>{{ product.construction }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Weave</td>
+                                    <td>{{ product.weave }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Width (inch)</td>
+                                    <td>{{ product.cut_width }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Weight (GMS)</td>
+                                    <td>{{ product.weight }}</td>
+                                </tr>
+                                <tr>
+                                    <td>COO</td>
+                                    <td>{{ product.coo }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Remarks</td>
+                                    <td>{{ product.remarks }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 
             </div>
@@ -488,16 +473,50 @@
         $('#printLabelBtn').on('click', function() {
             const labelType = $('#labelTypeSelect').val();
             const productId = "{{ product.id }}";
-            const formData = $('#dynamicLabelInputForm').serialize();
+            const formData = {
+                label_article_no: 'Article No.',
+                article_no: "{{ product.article_no|escapejs }}",
+
+                label_composition: 'Composition',
+                composition: "{{ product.composition|escapejs }}",
+
+                label_construction: 'Construction',
+                construction: "{{ product.construction|escapejs }}",
+
+                label_weave: 'Weave',
+                weave: "{{ product.weave|escapejs }}",
+
+                label_cut_width: 'Width (inch)',
+                cut_width: "{{ product.cut_width|escapejs }}",
+
+                label_weight: 'Weight (GMS)',
+                weight: "{{ product.weight|escapejs }}",
+
+                label_coo: 'COO',
+                coo: "{{ product.coo|escapejs }}",
+
+                label_remarks: 'Remarks',
+                remarks: "{{ product.remarks|escapejs }}"
+            };
+            console.log(formData)
             // Save label data via AJAX
             $.ajax({
-                url: `/business_data/products/{{ product.id }}/save_label_data/`, // You need to create this view/URL
+                url: `/business_data/products/${productId}/save_label_data/`,
                 type: 'POST',
-                data: formData + '&labelType=' + encodeURIComponent(labelType) + '&csrfmiddlewaretoken={{ csrf_token }}',
+                data: {
+                    ...formData,
+                    labelType: labelType,
+                    csrfmiddlewaretoken: '{{ csrf_token }}'
+                },
                 success: function(response) {
+
                     const params = new URLSearchParams(response.printable_data).toString();
-                    // On success, redirect to print page with labelType
-                    window.open(`/business_data/products/${productId}/print/${labelType}/?${params}`, '_blank');
+
+                    window.open(
+                        `/business_data/products/${productId}/print/${labelType}/?${params}`,
+                        '_blank'
+                    );
+
                     $('#printLabelModal').modal('hide');
                 },
                 error: function(xhr) {
